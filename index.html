@@ -517,8 +517,13 @@
     }
     @media (max-width: 640px) {
       html, body {
-        overflow-x: hidden;
-        overscroll-behavior-y: contain;
+        max-width: 100vw;
+        overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
+      body.app-active {
+        overflow-y: auto;
+        touch-action: pan-y;
       }
       button, input, select, textarea {
         min-height: 44px;
@@ -3169,6 +3174,8 @@
     }
 
     function showLoginGate() {
+      closeMobileDrawer();
+      document.body.style.overflow = '';
       document.getElementById('loginGate').classList.remove('hidden');
       document.getElementById('appShell').classList.add('hidden');
       document.body.classList.remove('app-active');
@@ -3176,6 +3183,8 @@
     }
 
     function showAppShell() {
+      closeMobileDrawer();
+      document.body.style.overflow = '';
       document.getElementById('loginGate').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.body.classList.add('app-active');
@@ -3463,7 +3472,7 @@
     function openMobileDrawer() {
       document.getElementById('sidebar').classList.remove('translate-x-full');
       document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = '';
       document.getElementById('mobileDrawerBackdrop').setAttribute('aria-hidden', 'false');
     }
 
