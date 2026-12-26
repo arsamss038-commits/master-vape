@@ -583,7 +583,7 @@
             <button type="button" onclick="toggleTheme()" class="p-2 rounded-md border border-steel-200 dark:border-steel-700 text-slate-600 dark:text-slate-300 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors cursor-pointer" title="تبديل المظهر" aria-label="تبديل المظهر">
               <span class="theme-icon-slot"></span>
             </button>
-            <button type="button" onclick="openSettingsModal()" class="px-3 py-2 rounded-md border border-steel-200 dark:border-steel-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors whitespace-nowrap cursor-pointer">
+            <button type="button" id="loginSettingsBtn" onclick="openSettingsModal()" class="hidden px-3 py-2 rounded-md border border-steel-200 dark:border-steel-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors whitespace-nowrap cursor-pointer">
               إعدادات الربط
             </button>
           </div>
@@ -783,7 +783,7 @@
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>تقرير PDF</span>
           </button>
-          <button type="button" onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg border border-steel-200 dark:border-steel-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors whitespace-nowrap cursor-pointer">
+          <button type="button" id="appSettingsBtn" onclick="openSettingsModal()" class="hidden px-2.5 py-1.5 rounded-lg border border-steel-200 dark:border-steel-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors whitespace-nowrap cursor-pointer">
             الربط
           </button>
           <button type="button" id="fullscreenBtn" onclick="toggleFullscreen()" class="hidden sm:inline-flex p-1.5 rounded-lg border border-steel-200 dark:border-steel-700 text-slate-600 dark:text-slate-300 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors cursor-pointer" title="وضع الشاشة الكاملة لغرفة التحكم" aria-label="وضع الشاشة الكاملة">
@@ -2522,8 +2522,9 @@
       const el = document.getElementById('syncSummaryText');
       const qBtn = document.getElementById('queueBadgeBtn');
       const qCnt = document.getElementById('queueBadgeCount');
+      const canManageSettings = state.session && state.session.role === 'admin';
 
-      if (state.pendingQueue.length > 0) {
+      if (canManageSettings && state.pendingQueue.length > 0) {
         qBtn.classList.remove('hidden');
         qCnt.textContent = String(state.pendingQueue.length);
       } else {
@@ -3013,6 +3014,10 @@
 
       // Show Audit Log nav strictly to admin
       const isAdmin = state.session.role === 'admin';
+      const appSettingsBtn = document.getElementById('appSettingsBtn');
+      const queueBadgeBtn = document.getElementById('queueBadgeBtn');
+      if (appSettingsBtn) appSettingsBtn.classList.toggle('hidden', !isAdmin);
+      if (queueBadgeBtn) queueBadgeBtn.classList.toggle('hidden', !isAdmin);
       const auditBtn = document.getElementById('auditNavBtn');
       if (isAdmin) {
         auditBtn.classList.remove('hidden');
@@ -3061,7 +3066,7 @@
       }
 
       if (!state.webAppUrl) {
-        setLoginMessage('لم يُضبط رابط Web App (/exec) بعد. اضغط «إعدادات الربط» أو استخدم زر «دخول محلي (وضع الطوارئ)» لحساب admin أو GDS أو shiftleader.', 'warning');
+        setLoginMessage('لم يُضبط رابط Web App (/exec) بعد. إعدادات الربط متاحة لحساب المدير admin فقط عبر وضع الطوارئ.', 'warning');
         return;
       }
 
@@ -5442,6 +5447,10 @@
      * Settings Modal (Web App URL, Sheet Link, Sync Token, Queue)
      * --------------------------------------------------------- */
     function openSettingsModal() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('إعدادات الربط والصلاحيات متاحة لحساب admin فقط.', 'warning');
+        return;
+      }
       const queueHtml = state.pendingQueue.length
         ? `<div class="mt-2 max-h-28 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-lg divide-y divide-slate-200 dark:divide-slate-700 text-[11px]">
             ${state.pendingQueue.map(q => `<div class="px-3 py-1.5 flex items-center justify-between gap-2">
