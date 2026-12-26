@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MASTER VAPE — إدارة الإنتاج اليومي والمخزن</title>
   <meta name="description" content="نظام إدارة الإنتاج اليومي للسوائل وقيم الهدر وتتبع حركة المواد بين المخزن وقائد الوردية مع ربط ثنائي الاتجاه بـ Google Sheets." />
   <meta property="og:title" content="MASTER VAPE" />
@@ -513,6 +513,136 @@
       }
       .exec-tbl-comp, .exec-tbl-capa {
         font-size: 10px;
+      }
+    }
+    @media (max-width: 640px) {
+      html, body {
+        overflow-x: hidden;
+        overscroll-behavior-y: contain;
+      }
+      button, input, select, textarea {
+        min-height: 44px;
+      }
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      #loginGate {
+        align-items: flex-start;
+        padding: 0;
+      }
+      #loginGate > div {
+        min-height: 100dvh;
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+      }
+      #loginGate > div > div:first-child {
+        display: none;
+      }
+      #loginGate > div > div:last-child {
+        min-height: 100dvh;
+        padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      #loginGate .login-preset-btn {
+        min-height: 56px;
+        padding: 8px 10px;
+      }
+      #loginGate .login-preset-btn div:first-child {
+        white-space: normal;
+        line-height: 1.25;
+      }
+      #loginGate .login-preset-btn {
+        min-width: 0;
+      }
+      #loginGate .grid.grid-cols-3 {
+        grid-template-columns: 1fr;
+      }
+      #loginGate #loginForm {
+        gap: 12px;
+      }
+      #loginGate #loginSubmitBtn {
+        min-height: 48px;
+      }
+      #appShell {
+        min-height: 100dvh;
+      }
+      #mainShell {
+        width: 100%;
+      }
+      #mainContent {
+        width: 100%;
+        padding: 10px 10px calc(82px + env(safe-area-inset-bottom));
+      }
+      #sidebar {
+        width: min(84vw, 280px);
+      }
+      #sidebar nav {
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      #mainShell > header {
+        height: 56px;
+        padding-left: 10px;
+        padding-right: 10px;
+        gap: 6px;
+      }
+      #mainShell > header > div:last-child {
+        gap: 4px;
+      }
+      #noticeBanner {
+        margin: 8px 10px 0;
+      }
+      #modalBackdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      #modalCard {
+        max-height: calc(94dvh - env(safe-area-inset-bottom));
+        max-width: none;
+        width: 100%;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        border-radius: 18px 18px 0 0;
+      }
+      #modalBody {
+        max-height: calc(70dvh - env(safe-area-inset-bottom));
+        padding: 14px 16px;
+      }
+      #modalFooter {
+        position: sticky;
+        bottom: 0;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      }
+      #modalFooter button {
+        flex: 1 1 auto;
+      }
+      #toastContainer {
+        left: 8px;
+        right: 8px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        max-width: none;
+        width: auto;
+        padding: 0;
+      }
+      .ind-panel, .obs-kpi-card {
+        border-radius: 12px;
+      }
+      .ind-panel-head {
+        border-radius: 11px 11px 0 0;
+      }
+      .tab-panel {
+        min-width: 0;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      body.app-active #mobileBottomNav {
+        display: grid !important;
+      }
+      #mobileBottomNav .mobile-bottom-btn-active {
+        color: #4f46e5;
+        background: rgba(79, 70, 229, 0.07);
       }
     }
   </style>
@@ -2044,6 +2174,32 @@
     </div>
   </div>
 
+  <nav id="mobileBottomNav"
+       class="hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 h-[64px] bg-white/95 dark:bg-steel-900/95 backdrop-blur border-t border-steel-200 dark:border-steel-800 no-print"
+       style="padding-bottom: env(safe-area-inset-bottom);"
+       aria-label="التنقل الرئيسي للهاتف">
+    <button type="button" data-mobile-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-bottom-btn flex flex-col items-center justify-center gap-1 text-[10px] text-slate-500 dark:text-steel-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>لوحة المؤشرات</span>
+    </button>
+    <button type="button" data-mobile-tab="report" onclick="switchTab('report')" class="mobile-bottom-btn flex flex-col items-center justify-center gap-1 text-[10px] text-slate-500 dark:text-steel-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+      <span>التقرير</span>
+    </button>
+    <button type="button" data-mobile-tab="warehouse" onclick="switchTab('warehouse')" class="mobile-bottom-btn flex flex-col items-center justify-center gap-1 text-[10px] text-slate-500 dark:text-steel-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>المخزن</span>
+    </button>
+    <button type="button" data-mobile-tab="archive" onclick="switchTab('archive')" class="mobile-bottom-btn flex flex-col items-center justify-center gap-1 text-[10px] text-slate-500 dark:text-steel-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>
+      <span>السجل</span>
+    </button>
+    <button type="button" onclick="openMobileDrawer()" class="mobile-bottom-btn flex flex-col items-center justify-center gap-1 text-[10px] text-slate-500 dark:text-steel-400">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
   <!-- =========================================================
        MODAL SYSTEM
        ========================================================= -->
@@ -3006,12 +3162,14 @@
     function showLoginGate() {
       document.getElementById('loginGate').classList.remove('hidden');
       document.getElementById('appShell').classList.add('hidden');
+      document.body.classList.remove('app-active');
       updateSyncHeader();
     }
 
     function showAppShell() {
       document.getElementById('loginGate').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
+      document.body.classList.add('app-active');
 
       document.getElementById('userDisplayName').textContent = state.session.username;
       const modeLabel = state.session.mode === 'emergency' ? 'طوارئ محلي' : 'متحقق من الشيت';
@@ -3251,6 +3409,12 @@
         tab = 'dashboard';
       }
       state.activeTab = tab;
+
+      document.querySelectorAll('[data-mobile-tab]').forEach(btn => {
+        const active = btn.dataset.mobileTab === tab;
+        btn.classList.toggle('mobile-bottom-btn-active', active);
+        btn.setAttribute('aria-current', active ? 'page' : 'false');
+      });
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const panel = document.getElementById(`tab-${tab}`);
