@@ -583,9 +583,6 @@
             <button type="button" onclick="toggleTheme()" class="p-2 rounded-md border border-steel-200 dark:border-steel-700 text-slate-600 dark:text-slate-300 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors cursor-pointer" title="تبديل المظهر" aria-label="تبديل المظهر">
               <span class="theme-icon-slot"></span>
             </button>
-            <button type="button" id="loginSettingsBtn" onclick="openSettingsModal()" class="hidden px-3 py-2 rounded-md border border-steel-200 dark:border-steel-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-steel-100 dark:hover:bg-steel-800 transition-colors whitespace-nowrap cursor-pointer">
-              إعدادات الربط
-            </button>
           </div>
         </div>
 
@@ -2867,6 +2864,10 @@
     }
 
     async function retryPendingQueue() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('إدارة طابور المزامنة متاحة لحساب admin فقط.', 'warning');
+        return;
+      }
       if (!state.webAppUrl) {
         showToast('أضف رابط Web App أولاً لتنفيذ الطابور المعلّق.', 'warning');
         return;
@@ -2907,6 +2908,10 @@
     }
 
     async function pushLocalToSheet() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('رفع البيانات للشيت متاح لحساب admin فقط.', 'warning');
+        return;
+      }
       if (!state.webAppUrl) {
         openSettingsModal();
         showToast('أدخل رابط Web App (/exec) أولاً ثم أعد المحاولة.', 'warning');
@@ -5514,6 +5519,10 @@
     }
 
     function saveConnectionSettings() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('حفظ إعدادات الربط متاح لحساب admin فقط.', 'warning');
+        return;
+      }
       const url = (document.getElementById('cfgWebAppUrl')?.value || '').trim();
       const token = (document.getElementById('cfgSyncToken')?.value || '').trim();
       state.webAppUrl = url;
@@ -5526,6 +5535,10 @@
     }
 
     async function testJsonpConnection() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('اختبار الربط متاح لحساب admin فقط.', 'warning');
+        return;
+      }
       const url = (document.getElementById('cfgWebAppUrl')?.value || '').trim();
       const token = (document.getElementById('cfgSyncToken')?.value || '').trim();
       state.webAppUrl = url;
@@ -5550,6 +5563,10 @@
     }
 
     function clearPendingQueue() {
+      if (!state.session || state.session.role !== 'admin') {
+        showToast('إدارة طابور المزامنة متاحة لحساب admin فقط.', 'warning');
+        return;
+      }
       state.pendingQueue = [];
       writeJSON(STORAGE_KEYS.PENDING_QUEUE, state.pendingQueue);
       updateSyncHeader();
