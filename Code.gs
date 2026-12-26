@@ -41,9 +41,9 @@ var MV_DEFAULT_STANDARDS = {
 };
 
 var MV_DEFAULT_USERS = [
-  { username: 'admin', pin: '2202', role: 'admin' },
   { username: 'GDS', pin: '1101', role: 'warehouse' },
-  { username: 'shiftleader', pin: '3303', role: 'shift_leader' }
+  { username: 'shiftleader', pin: '3303', role: 'shift_leader' },
+  { username: 'Planing', pin: '4404', role: 'planning' }
 ];
 
 function doGet(e) {
@@ -163,25 +163,30 @@ function doPost(e) {
         return mvJson(mvSaveStandards(body, standardsAuth.username));
       }
       case 'addTransfer': {
-        var addTransferAuth = mvRequireSession(body, ['admin', 'warehouse', 'shift_leader']);
+        var addTransferAuth = mvRequireSession(body, ['admin', 'warehouse', 'shift_leader', 'planning']);
         if (!addTransferAuth.ok) return mvJson(addTransferAuth);
         return mvJson(mvAddTransfer(body, addTransferAuth.username));
       }
       case 'confirmTransfer': {
-        var confirmAuth = mvRequireSession(body, ['admin', 'warehouse', 'shift_leader']);
+        var confirmAuth = mvRequireSession(body, ['admin', 'warehouse', 'shift_leader', 'planning']);
         if (!confirmAuth.ok) return mvJson(confirmAuth);
         return mvJson(mvConfirmTransfer(body, confirmAuth.username));
       }
       case 'deleteTransfer': {
-        var deleteTransferAuth = mvRequireSession(body, ['admin', 'warehouse']);
+        var deleteTransferAuth = mvRequireSession(body, ['admin', 'warehouse', 'planning']);
         if (!deleteTransferAuth.ok) return mvJson(deleteTransferAuth);
         return mvJson(mvDeleteTransfer(body, deleteTransferAuth.username));
       }
       case 'updateOpeningStock': {
-        var stockAuth = mvRequireSession(body, ['admin', 'warehouse']);
+        var stockAuth = mvRequireSession(body, ['admin', 'warehouse', 'planning']);
         if (!stockAuth.ok) return mvJson(stockAuth);
         return mvJson(mvUpdateOpeningStock(body, stockAuth.username));
       }
+        case 'changePin': {
+          var pinAuth = mvRequireSession(body, ['admin', 'warehouse', 'shift_leader', 'planning']);
+          if (!pinAuth.ok) return mvJson(pinAuth);
+          return mvJson(mvChangePin(body, pinAuth.username));
+        }
       default:
         return mvJson({ ok: false, error: 'عملية غير معروفة: ' + action });
     }
@@ -203,6 +208,9 @@ function mvHandleLogin(body) {
 
   if (!username || !pin) {
     return { ok: false, error: 'يرجى إدخال اسم المستخدم ورمز PIN' };
+  }
+  if (username.toLowerCase() === 'admin') {
+    return { ok: false, error: 'حساب المدير متاح للدخول المحلي الطارئ فقط ولا يسجل في الشيت' };
   }
 
   var sheet = mvGetSheet(MV.SHEETS.USERS);
@@ -789,9 +797,13 @@ function mvEnsureDefaultUsers(usersSheet) {
   var lastRow = usersSheet.getLastRow();
   if (lastRow >= 2) {
     var names = usersSheet.getRange(2, 1, lastRow - 1, 1).getValues();
-    for (var i = 0; i < names.length; i++) {
+    for (var i = names.length - 1; i >= 0; i--) {
       var username = mvText(names[i][0]).toLowerCase();
-      if (username) existing[username] = true;
+      if (username === 'admin') {
+        usersSheet.deleteRow(i + 2);
+      } else if (username) {
+        existing[username] = true;
+      }
     }
   }
 
@@ -849,6 +861,37 @@ function mvGetSession(sessionToken) {
   } catch (_) {
     return null;
   }
+}
+
+function mvChangePin(body, username) {
+  var currentPin = mvText(body.currentPin);
+  var newPin = mvText(body.newPin);
+
+  if (!/^[0-9]{4}$/.test(newPin)) {
+    return { ok: false, error: 'يجب أن يتكون الرقم السري الجديد من 4 أرقام' };
+  }
+  if (!currentPin) {
+    return { ok: false, error: 'أدخل الرقم السري الحالي' };
+  }
+  if (username.toLowerCase() === 'admin') {
+    return { ok: false, error: 'حساب المدير لا يغير رقم PIN من الشيت' };
+  }
+
+  var sheet = mvGetSheet(MV.SHEETS.USERS);
+  var row = mvFindRowByFirstColumn(sheet, username);
+  if (row < 2) {
+    return { ok: false, error: 'لم يتم العثور على حسابك في الشيت' };
+  }
+
+  var storedPin = mvText(sheet.getRange(row, 2).getValue());
+  if (storedPin !== currentPin) {
+    return { ok: false, error: 'الرقم السري الحالي غير صحيح' };
+  }
+
+  sheet.getRange(row, 2).setValue(newPin);
+  sheet.getRange(row, 5).setValue(mvNowIso());
+  mvAppendAudit(username, 'changePin', username, 'تم تغيير الرقم السري للحساب');
+  return { ok: true, message: 'تم تغيير الرقم السري بنجاح' };
 }
 
 function mvRequireSession(body, allowedRoles) {

@@ -113,15 +113,16 @@ Generate publication-ready, **2-page A4 Portrait** analytical PDF reports direct
 
 ## User Roles
 
-Default accounts are automatically ensured in the `USERS` sheet by `ensureDefaultUsers_()` without overwriting existing rows or customized PINs:
+Default accounts are automatically ensured in the `USERS` sheet by `ensureDefaultUsers_()` without overwriting existing rows or customized PINs. The `admin` account is intentionally excluded from the sheet and is available only through local emergency mode:
 
 | Username | Role | Landing Tab | Access Summary |
 | :--- | :--- | :--- | :--- |
-| `admin` | `admin` (المدير) | Dashboard | Full access, including editing Standards and viewing Audit Log |
+| `admin` | `admin` (المدير) | Dashboard | Emergency/local full access only; PIN `2202`; no USERS-sheet record |
 | `GDS` | `warehouse` (أمين المخزن) | Warehouse | Warehouse transfers, receipt confirmations, and stock balances |
 | `shiftleader` | `shift_leader` (الشفت ليدر) | Daily Report | Daily production reports and shift-side workflows |
+| `Planing` | `planning` (المخطط ومسؤول المخازن) | Warehouse | Material planning, warehouse transfers, confirmations, and stock balances |
 
-> Default PIN values are maintained in `Code.gs` (`DEFAULT_USERS`) and can be updated directly inside the `USERS` sheet.
+Each signed-in account can change only its own PIN from the user footer. Default PIN values are `admin: 2202`, `GDS: 1101`, `shiftleader: 3303`, and `Planing: 4404`.
 
 ---
 
