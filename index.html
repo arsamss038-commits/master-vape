@@ -575,6 +575,13 @@
       }
       #sidebar {
         width: min(84vw, 280px);
+        max-width: calc(100vw - 28px);
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #sidebar:not(.translate-x-full) {
+        visibility: visible;
+        pointer-events: auto;
       }
       #sidebar nav {
         padding-bottom: calc(18px + env(safe-area-inset-bottom));
@@ -3454,11 +3461,15 @@
     function openMobileDrawer() {
       document.getElementById('sidebar').classList.remove('translate-x-full');
       document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('mobileDrawerBackdrop').setAttribute('aria-hidden', 'false');
     }
 
     function closeMobileDrawer() {
       document.getElementById('sidebar').classList.add('translate-x-full');
       document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+      document.getElementById('mobileDrawerBackdrop').setAttribute('aria-hidden', 'true');
     }
 
     function refreshAllViews() {
