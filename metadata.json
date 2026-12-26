@@ -1,0 +1,6 @@
+{
+  "name": "MASTER VAPE",
+  "description": "نظام إدارة الإنتاج اليومي للسوائل وقيم الهدر وتتبع حركة المواد بين المخزن وقائد الوردية مع ربط ثنائي الاتجاه بـ Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
